@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 # Łączy obraz w GHCR z repozytorium projektu (uprawnienia pakietu dziedziczone z repozytorium)
-LABEL org.opencontainers.image.source="https://github.com/student/breach-checker"
+LABEL org.opencontainers.image.source="https://github.com/EmilPUT/MW-Lab-9-temp"
 # Użytkownik systemowy bez hasła i bez katalogu domowego - na nim działa aplikacja
 RUN useradd --system --no-create-home appuser
 WORKDIR /app
