@@ -14,6 +14,7 @@ cache = redis.Redis(host=os.environ["REDIS_HOST"], decode_responses=True,
 CACHE_TTL = 300
 LOG_URL = os.environ["LOG_URL"]
 
+
 def connect():
     # Dane połączenia przychodzą ze zmiennych środowiskowych ustawionych w docker-compose.yml
     return psycopg2.connect(
@@ -23,12 +24,14 @@ def connect():
         password=os.environ["DB_PASSWORD"],
     )
 
+
 # Sprawdzenie bazy raz, przy starcie - bez niej usługa nie ma sensu
 conn = connect()
 with conn.cursor() as cur:
     cur.execute("SELECT count(*) FROM leaked_hashes")
     print(f"W bazie jest {cur.fetchone()[0]} hashy", flush=True)
 conn.close()
+
 
 def find_in_db(h):
     conn = connect()
@@ -39,6 +42,7 @@ def find_in_db(h):
             return cur.fetchone()[0]
     finally:
         conn.close()
+
 
 def find_cached(h):
     # Brak Redisa nie może zatrzymać sprawdzania - wtedy pytamy bazę
@@ -52,12 +56,14 @@ def find_cached(h):
     except redis.RedisError:
         return find_in_db(h), "niedostępny"
 
+
 def send_to_log(h, found):
     # Usługa log jest pomocnicza: jej awaria nie może zmienić odpowiedzi dla użytkownika
     try:
         requests.post(LOG_URL, json={"hash_prefix": h[:5], "found": found}, timeout=1)
     except requests.RequestException:
         print("log: usługa niedostępna - odpowiadam bez zapisu próby", flush=True)
+
 
 @app.post("/check")
 def check():
@@ -75,9 +81,11 @@ def check():
     send_to_log(h, found)
     return jsonify({"found": found})
 
+
 @app.get("/health")
 def health():
     return jsonify({"status": "ok"})
+
 
 if __name__ == "__main__":
     # 0.0.0.0 = nasłuchuj na wszystkich interfejsach kontenera, nie tylko na jego localhost
